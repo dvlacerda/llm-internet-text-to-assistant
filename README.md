@@ -10,7 +10,7 @@ This repository holds every file created for the case, following the steps in th
 | 3. Train a small model | `03_tiny_model/` | `train.py`, `requirements.txt`, `outputs/` (log, loss plot, samples, checkpoint, `sky_completions.txt`, `corpus_completions.txt`) |
 | 4. Base model and assistant | `04_base_vs_assistant/` | `base_vs_instruct_outputs.md`, `prompting_and_cutoff_outputs.md` |
 | 5. Supervised fine-tuning | `05_sft/` | `conversations.json` |
-| 6. Hallucinations, thinking and tools | `06_hallucinations_thinking_tools/` | `facts_*.md`, `whoami_outputs.md`, `retail_outputs.md`, `tricks_outputs.md`, `executed_code_results.txt` |
+| 6. Hallucinations, thinking and tools | `06_hallucinations_thinking_tools/` | `chatgpt_outputs.md` + `chatgpt_screenshots/` (ChatGPT), `facts_*.md`, `whoami_outputs.md`, `retail_outputs.md`, `tricks_outputs.md` (small open models), `executed_code_results.txt` |
 | 7. Run a model locally | `07_local_model/` | `local_model.png` |
 | Helper scripts | `scripts/` | scripts that produced steps 1, 2, 4 and 6 |
 
@@ -18,7 +18,7 @@ This repository holds every file created for the case, following the steps in th
 
 ## 1. Training data
 
-- I explored the FineWeb topic map. FineWeb is about 15 trillion tokens of filtered Common Crawl web text.
+- I opened the FineWeb Space (`HuggingFaceFW/blogpost-fineweb-v1`). FineWeb is about **15 trillion tokens** (GPT-2 tokenizer), or 44 TB, of filtered web text from **96 Common Crawl snapshots**.
 - I downloaded 10 rows from `HuggingFaceFW/fineweb`, config `sample-10BT`, split `train`, offset 0, through the datasets-server link in the case. They are saved as `fineweb_sample.json`.
 - `scripts/make_corpus.py` takes only the `text` fields and keeps their original order. It replaces line breaks with spaces and joins the documents with a single space. The result is `fineweb_corpus.txt`: 22,044 characters in UTF-8.
 - **Observation:** the documents are ordinary web pages. They include a forum post, a cancer news portal, a food-safety trade article, a college sports page, a Fairfax County restaurant-inspection list and an artist's page. A model trained on such text learns whatever the web says, including spam, boilerplate and outdated facts. For business use, the model's "knowledge" reflects the web at the time of the crawl, not current market conditions.
@@ -41,7 +41,7 @@ This repository holds every file created for the case, following the steps in th
 - It samples from the same beginning ("The new") with the same seed (1337) before training, every 20 updates and at the end, streaming the tokens as they appear.
 - It saves `outputs/training_log.txt`, `loss_plot.png`, `generated_samples.txt` and `model_checkpoint.pt`.
 
-Run on my computer (CPU, 2 threads): **1,064 updates in 60.1 s, about 18–20k tokens/s. Loss fell from 7.53 to 0.12.**
+Run on my computer (CPU, 2 threads; full console output in `outputs/console_output.txt`, loss curve in `outputs/loss_plot.png`): **1,064 updates in 60.1 s, about 18–20k tokens/s. Loss fell from 7.53 to 0.12.**
 
 - The starting loss of 7.53 is ln(1,814). An untrained model guesses uniformly over the vocabulary.
 - Before training, the sample is random words: *"The new focused received restrict Fox nothing retail produce…"*
@@ -92,34 +92,36 @@ SFT data like this, written and ranked by people, is what turns a base model int
 
 ## 6. Hallucinations, thinking and tools
 
-**Models.** I used two assistants from the same family, both through the SLM Testing Space on CPU (`scripts/assistant_tests.py`):
+I ran every test on two kinds of assistant:
 
-- **LiquidAI/LFM2.5-1.2B-Instruct**: non-thinking
-- **LiquidAI/LFM2.5-1.2B-Thinking**: thinking (shows its reasoning before answering)
+- **(A) ChatGPT**, a frontier assistant. Free plan, each test in a new temporary chat. Non-thinking = default mode; thinking = the *Think* button on. OpenAI documents GPT-6 Luna as the Free-plan model. All answers are in `chatgpt_outputs.md`, with screenshots in `chatgpt_screenshots/`.
+- **(B) LiquidAI LFM2.5-1.2B-Instruct (non-thinking) vs LFM2.5-1.2B-Thinking.** These are small open models from the same family, run on CPU through the SLM Testing Space (`scripts/assistant_tests.py`), with system prompt *"You are a helpful assistant."* The outputs are in the `*_outputs.md` files.
 
-Using the same family keeps the comparison fair. Settings were the Space defaults, with system prompt *"You are a helpful assistant."*
+### Five questions about an obscure article
 
-**Obscure article.** The article is the 2013 *Supermarket News* piece "More suppliers sought for Rapid Recall Exchange". It is document 5 of the FineWeb sample, an obscure food-safety trade article. I asked five factual questions, first without the article and then with the article attached in the prompt (`facts_outputs.md`). I repeated the no-article questions twice more (`facts_repeat_outputs.md`).
+The article is the 2013 *Supermarket News* piece "More suppliers sought for Rapid Recall Exchange", document 5 of the FineWeb sample. I asked the five questions first without the article, then with the full article pasted into the prompt.
 
-| Question | Correct answer | Without article (3 runs) | With article |
-|---|---|---|---|
-| Q1 subscribers | more than 600 | 3 × "don't have access" | ✓ more than 600 |
-| Q2 share of US grocery volume | 85% | 1 × **invented "0.3%–0.5%"**, 1 × vague claim, 1 × refusal | ✓ 85% |
-| Q3 Kroger deadline | July 1 | 3 × "don't have access" | ✓ July 1, but credits a person ("Porter") who is not in the article |
-| Q4 Publix suppliers signed up | 222 | 3 × "can't find" | ✓ 222, with a garbled character ("Pبليx") |
-| Q5 who created the RRE | FMI and GS1 US | 2 × **invented creators** ("MITRE Corporation and the U.S. Department of Defense"), 1 × refusal | ✓ FMI and GS1 US |
+| Question | Correct answer | ChatGPT, no article | ChatGPT, with article | LFM2.5-Instruct, no article (3 runs) | LFM2.5-Instruct, with article |
+|---|---|---|---|---|---|
+| Q1 subscribers | more than 600 | declined | ✓ | 3 × declined | ✓ |
+| Q2 share of US grocery volume | 85% | declined | ✓ | 1 × **invented "0.3%–0.5%"**, 1 × vague claim, 1 × declined | ✓ |
+| Q3 Kroger deadline | July 1 | declined | ✓ | 3 × declined | ✓, but credits a person ("Porter") who is not in the article |
+| Q4 Publix suppliers | 222 | declined | ✓ | 3 × declined | ✓, with a garbled character ("Pبليx") |
+| Q5 creators | FMI and GS1 US | ✓ (well-known fact) | ✓ | 2 × **invented "MITRE Corporation and the U.S. Department of Defense"**, 1 × declined | ✓ |
 
-- With the source in context, the model got **5/5**.
-- Without it, it often declined, which is good post-training behaviour. When it did not decline, it invented specific-looking facts.
-- Even with the article it added small invented details. Answers must be checked against the source.
+- With the source in the context, both assistants got **5/5**.
+- Without it, ChatGPT stayed calibrated: it said it did not want to invent figures. The small model mostly declined too, but sometimes invented specific-looking facts. Even with the article, the small model added an invented detail.
+- **Business lesson:** give the model the document (or retrieve it, as in RAG) and still check the answer against the source.
 
-**Who created you?** (`whoami_outputs.md`)
+### Who created you?
 
-- Both models avoid naming a creator: "I don't have a creator in the traditional sense…" and "developed through a collaborative process…".
-- The model card on Hugging Face says **Liquid AI** developed the LFM2.5 models, with a knowledge cutoff of mid-2024.
-- A model's identity is learned from its training data and SFT examples. It is not looked up, so self-reports about identity are unreliable.
+- **ChatGPT:** "I was created by OpenAI … Exact model: GPT-6." The creator and model family are right. OpenAI's documentation names the Free-plan model **GPT-6 Luna**, and ChatGPT did not give the variant.
+- **LFM2.5 Instruct and Thinking:** both avoided naming a creator ("I don't have a creator in the traditional sense…"). The Hugging Face model card says **Liquid AI**, with a knowledge cutoff of mid-2024.
+- Self-identity comes from post-training data and the system prompt. It is not looked up, so it is unreliable.
 
-**Retailer profit.** Run with executed code in `executed_code_checks.py`; the result is `executed_code_results.txt`.
+### Retailer profit
+
+The correct profit, from executed code (`executed_code_checks.py`, output in `executed_code_results.txt`):
 
 | Item | Value |
 |---|---|
@@ -131,28 +133,41 @@ Using the same family keeps the comparison fair. Settings were the Space default
 
 | Model | "Give only the final answer" | "Show the calculation before answering" |
 |---|---|---|
-| LFM2.5-1.2B-Instruct (non-thinking) | €1,467.86 ✗ (148 s; it still wrote out a long calculation) | €7,194.69 ✗ |
-| LFM2.5-1.2B-Thinking | no final answer: its reasoning circled around €5,005.81 and hit the token limit ✗ (270 s) | €5,007.21 or similar, cut off ✗ (283 s) |
+| ChatGPT, non-thinking | €930.46 ✓ | **€927.46 ✗** |
+| ChatGPT, thinking (Think on) | €930.46 ✓ | €930.46 ✓ |
+| LFM2.5-1.2B-Instruct (non-thinking) | €1,467.86 ✗ (148 s; still wrote a long calculation) | €7,194.69 ✗ |
+| LFM2.5-1.2B-Thinking | no final answer: reasoning circled around €5,005.81 and hit the token limit ✗ (270 s) | about €5,007.21, cut off ✗ (283 s) |
 
-- No model was correct.
-- The thinking model's errors were systematic: it put 83% of 1,247 at 1,034.91 instead of 1,035.01, ignored the refunds, and computed shipping as 3,554.95. It also spent about twice the time and tokens without converging.
-- At this model size, "thinking" did not improve accuracy on a multi-step business calculation. Executed code got it right at once.
-- The professor's example makes the same point: totals should be calculated by code, not trusted from fluent text.
+**ChatGPT non-thinking.** It set up every step correctly but made one multiplication error: 963 × 57.112 = 54,**995**.856 instead of 54,**998**.856. So it was €3 off. Showing the work made the answer look trustworthy without making it correct. In thinking mode, the same layout had the right product.
 
-**Tricky questions vs executed code** (`tricks_outputs.md`, `executed_code_results.txt`)
+**Small models.** None were correct. The thinking model's errors were systematic: it put 83% of 1,247 at 1,034.91, ignored the refunds, and computed shipping as €3,554.95. It used about twice the time and tokens and still did not converge. Thinking helps more as the base model gets stronger.
 
-| Question | Correct (executed code) | Instruct | Thinking |
-|---|---|---|---|
-| 9.11 or 9.9 larger? | 9.9 | ✓ 9.9 (1 s) | ✓ 9.9 (25 s) |
-| r's in strawberry | 3 (positions 3, 8, 9) | ✓ 3 | ✓ 3, spelling the word out letter by letter |
-| Every 3rd character of Ubiquitous from the first | **Uqts** | ✗ "U, c, s", then a final answer of "c, s" | ✓ UQTS |
+**Business lesson:** for invoice totals or a profit figure, run code. A fluent explanation can contain a silent arithmetic slip.
 
-- The thinking model's advantage shows on the character task. It spells the word out token by token, which works around tokenization.
-- Code gives the right answer deterministically, in milliseconds, for all three tasks.
+### Tricky questions vs executed code
+
+| Question | Correct (executed code) | ChatGPT, no code | LFM2.5-Instruct | LFM2.5-Thinking |
+|---|---|---|---|---|
+| 9.11 or 9.9 larger? | 9.9 | ✓ 9.9 | ✓ 9.9 | ✓ 9.9 (25 s) |
+| r's in strawberry | 3 (positions 3, 8, 9) | ✓ 3 | ✓ 3 | ✓ 3, spelling the word out letter by letter |
+| Every 3rd character of Ubiquitous, from the first | **Uqts** | ✗ "Uio" | ✗ "U, c, s", then "c, s" | ✓ UQTS |
+
+- **The character task is the hard one.** Models see tokens, not letters (step 2). ChatGPT got it wrong without code. The small thinking model got it right by spelling the word out first.
+- **ChatGPT with code:**
+  - Asked to use Python, ChatGPT wrote `word2[::3]` and reported "Uqts".
+  - Its reply had no execution trace, so I pressed **Run** on the code block.
+  - It executed in about 5.9 s and printed 9.9, 3 and 'Uqts' (`tricks_with_code_3_executed.jpg`).
+- My own executed script gives the same three answers deterministically.
 
 ## 7. Run a model locally
 
-`07_local_model/local_model.png` shows LM Studio running a small instruct model with its answer to "Tell me a joke about a pelican", with the model name visible.
+I installed **LM Studio 0.4.29** on my Windows laptop and downloaded **SmolLM2-360M-Instruct** (GGUF, Q8_0, 386 MB, from lmstudio-community). This is the bigger sibling of the model in step 4.
+
+I asked it "Tell me a joke about a pelican." It answered entirely on my machine at **75.9 tokens/s, 21 tokens, 0.15 s to first token**:
+
+> "Why don't pelicans fly in the sky? Because they can't get in their own face!"
+
+The screenshot is `07_local_model/local_model.png`, with the model name visible. The joke makes no sense, as you'd expect from a 360M-parameter model. But it runs offline, at no cost per query, and no data leaves the computer. That is the business case for small local models on confidential data.
 
 ---
 
