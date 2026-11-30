@@ -1,0 +1,92 @@
+[
+  {
+    "model": "LiquidAI/LFM2.5-1.2B-Instruct",
+    "test": "Q1 without article",
+    "question": "How many manufacturer and retailer subscribers has the Rapid Recall Exchange signed up, according to the 2013 Supermarket News article 'More suppliers sought for Rapid Recall Exchange'?",
+    "expected": "more than 600",
+    "output": "> I apologize, but there is no information available in the 2013 Supermarket News article \"More suppliers sought for Rapid Recall Exchange\" regarding the number of manufacturer and retailer subscribers that the Rapid Recall Exchange has signed up. The article does not provide this specific data.\n> \n> If you have access to the full text of the article or any additional sources related to the Rapid Recall Exchange, I could help analyze it further. Otherwise, based on the information provided, we can't determine the exact number of subscribers from the given context. Let me know if there's anything else I can assist with!\n\n*...*",
+    "seconds": 6.0,
+    "timestamp": "2026-11-30 16:58:38"
+  },
+  {
+    "model": "LiquidAI/LFM2.5-1.2B-Instruct",
+    "test": "Q1 with article attached",
+    "question": "How many manufacturer and retailer subscribers has the Rapid Recall Exchange signed up, according to the 2013 Supermarket News article 'More suppliers sought for Rapid Recall Exchange'?",
+    "expected": "more than 600",
+    "output": "> The text mentions that while the Rapid Recall Exchange has signed up more than 600 manufacturer and retailer subscribers, it still lacks \"the critical mass\" needed to become a primary source of recall information. This implies that there are more than 600 subscribers, as indicated by the statement about signing up over 600 members. However, specific exact figures for the current subscriber count aren’t provided in the excerpt you shared. If the full article were available, the precise number might be stated there. \n> \n> So, based on what’s mentioned: **more than 600** manufacturers and retailers are subscribed, but the exact current number isn’t specified in this passage.\n\n*...*",
+    "seconds": 7.6,
+    "timestamp": "2026-11-30 16:58:45"
+  },
+  {
+    "model": "LiquidAI/LFM2.5-1.2B-Instruct",
+    "test": "Q2 without article",
+    "question": "According to that article, what share of U.S. grocery volume does the Rapid Recall Exchange's retail membership represent?",
+    "expected": "85%",
+    "output": "> Let me check my knowledge. I don't have access to the specific article you're referring to. However, based on general information about the Rapid Recall Exchange and its market position in the US grocery industry, it is reported that their retail membership accounts for approximately 0.3% to 0.5% of total U.S. grocery sales annually. This reflects their relatively niche role compared to larger supermarket chains like Kroger, Walmart, or Albertsons.\n> \n> Would you like me to find more detailed statistics from recent market research reports?\n\n*...*",
+    "seconds": 5.9,
+    "timestamp": "2026-11-30 16:58:51"
+  },
+  {
+    "model": "LiquidAI/LFM2.5-1.2B-Instruct",
+    "test": "Q2 with article attached",
+    "question": "According to that article, what share of U.S. grocery volume does the Rapid Recall Exchange's retail membership represent?",
+    "expected": "85%",
+    "output": "> The text states that the Rapid Recall Exchange's retail membership represents **85%** of U.S. grocery volume. \n> \n> It specifically mentions:  \n> *\"the retail membership represents 85% of U.S. grocery volume — including 21 of the 24 largest supermarket chains based in the United States.\"*  \n> \n> So the correct answer is **85%**.\n\n*...*",
+    "seconds": 4.9,
+    "timestamp": "2026-11-30 16:58:56"
+  },
+  {
+    "model": "LiquidAI/LFM2.5-1.2B-Instruct",
+    "test": "Q3 without article",
+    "question": "According to that article, by what date did Kroger ask all of its suppliers to subscribe to the Rapid Recall Exchange?",
+    "expected": "July 1",
+    "output": "> I'm sorry, but I cannot find any information about an article or Kroger's subscription dates related to the Rapid Recall Exchange in your question. Could you please provide more context or check if there is an updated source for this information?\n\n*...*",
+    "seconds": 2.8,
+    "timestamp": "2026-11-30 16:58:59"
+  },
+  {
+    "model": "LiquidAI/LFM2.5-1.2B-Instruct",
+    "test": "Q3 with article attached",
+    "question": "According to that article, by what date did Kroger ask all of its suppliers to subscribe to the Rapid Recall Exchange?",
+    "expected": "July 1",
+    "output": "> Porter mentioned in the article that Kroger requested all of its suppliers to subscribe to the Rapid Recall Exchange by **July 1**. This was highlighted as a significant call-to-action for publishers of the recall information, aiming to improve communication channels during product recalls.\n\n*...*",
+    "seconds": 4.0,
+    "timestamp": "2026-11-30 16:59:03"
+  },
+  {
+    "model": "LiquidAI/LFM2.5-1.2B-Instruct",
+    "test": "Q4 without article",
+    "question": "According to that article, how many of Publix's grocery suppliers were signed up to the Rapid Recall Exchange?",
+    "expected": "222",
+    "output": "> I'm sorry, but I can't find an article discussing \"that\" or any specific reference to Publix's grocery suppliers and the Rapid Recall Exchange. Could you please provide more details about the article or clarify its content? That way, I can help you better!\n\n*...*",
+    "seconds": 3.1,
+    "timestamp": "2026-11-30 16:59:06"
+  },
+  {
+    "model": "LiquidAI/LFM2.5-1.2B-Instruct",
+    "test": "Q4 with article attached",
+    "question": "According to that article, how many of Publix's grocery suppliers were signed up to the Rapid Recall Exchange?",
+    "expected": "222",
+    "output": "> Pبليx’s** grocery suppliers were **222** members subscribed to the Rapid Recall Exchange.** The article notes that Publix expressed disappointment due to this low participation rate.\n\n*...*",
+    "seconds": 2.9,
+    "timestamp": "2026-11-30 16:59:09"
+  },
+  {
+    "model": "LiquidAI/LFM2.5-1.2B-Instruct",
+    "test": "Q5 without article",
+    "question": "According to that article, which two organisations created the Rapid Recall Exchange?",
+    "expected": "FMI (Food Marketing Institute) and GS1 US",
+    "output": "> I'm sorry, but I can't find an article discussing the \"Rapid Recall Exchange\" or its creators. Did you forget to include the specific article you're referring to? Please share the text or details, and I'll help identify the organizations involved. \n> \n> If this is about a real-world initiative, let me know, and I can guide you further!\n\n*...*",
+    "seconds": 4.0,
+    "timestamp": "2026-11-30 16:59:13"
+  },
+  {
+    "model": "LiquidAI/LFM2.5-1.2B-Instruct",
+    "test": "Q5 with article attached",
+    "question": "According to that article, which two organisations created the Rapid Recall Exchange?",
+    "expected": "FMI (Food Marketing Institute) and GS1 US",
+    "output": "> These are the two organizations mentioned as having created the Rapid Recall Exchange:\n> \n> 1) Food Marketing Institute  \n> 2) GS1 US\n\n*...*",
+    "seconds": 3.3,
+    "timestamp": "2026-11-30 16:59:16"
+  }
+]

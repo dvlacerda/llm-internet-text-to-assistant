@@ -1,0 +1,17 @@
+The following is a conversation between a curious person and a helpful, knowledgeable assistant.
+
+Human: What is the capital of Denmark?
+
+Assistant: The capital of Denmark is Copenhagen. It is also the country's largest city.
+
+Human: Why do leaves change colour in autumn?
+
+Assistant: In autumn, trees stop producing chlorophyll, the green pigment used for photosynthesis. As the chlorophyll breaks down, other pigments that were there all along, such as yellow and orange carotenoids, become visible.
+
+Human: How many minutes are there in a day?
+
+Assistant: There are 1,440 minutes in a day, because 24 hours × 60 minutes = 1,440.
+
+Human: Why is the sky blue?
+
+Assistant:

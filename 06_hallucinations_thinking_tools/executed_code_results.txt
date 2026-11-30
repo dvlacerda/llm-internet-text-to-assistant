@@ -1,0 +1,14 @@
+Larger of 9.11 and 9.9: 9.9
+Number of 'r' in strawberry: 3 at positions [3, 8, 9]
+Every third character of Ubiquitous: Uqts (positions 1, 4, 7, 10)
+Units sold (floor 83% of 1,247)               1035
+Units returned (floor 7% of sold)               72
+Unsold units sold at €21.40                    212
+Net selling price (64.90 × 0.88)           57.1120
+Sales revenue                           59110.9200
+Refunds                                 -4112.0640
+Clearance revenue                          4536.80
+Purchase cost                            -48321.25
+Shipping                                  -3553.95
+Fixed costs                                  -6730
+FINAL PROFIT (EUR)                          930.46
