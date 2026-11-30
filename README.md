@@ -1,7 +1,7 @@
 # From internet text to an AI assistant
 
 AI in Accounting and Business – case work, Diogo Lacerda.
-This repository holds every file created for the case, following the steps in the case description (based on Karpathy's *Deep Dive into LLMs like ChatGPT*). All model outputs are saved verbatim. Nothing in the result files was written by hand.
+This repository holds every file created for the case, following the steps in the case description (based on Karpathy's *Deep Dive into LLMs like ChatGPT*). All model outputs are saved verbatim: as files written directly by the scripts, or, for ChatGPT and LM Studio, as screenshots, with the ChatGPT answers transcribed in `chatgpt_outputs.md`.
 
 | Step | Folder | Main files |
 |---|---|---|
@@ -32,7 +32,7 @@ This repository holds every file created for the case, following the steps in th
 
 ## 3. Train a small model
 
-`03_tiny_model/train.py` uses `common.py` and `requirements.txt`, and runs locally on CPU:
+`03_tiny_model/train.py` uses `common.py` and `requirements.txt`, and runs locally on CPU. The exact commands are in `03_tiny_model/README.md`.
 
 - It uses the `o200k_base` tokenizer and reads `fineweb_corpus.txt` and `fineweb_tokens.txt`. It checks that the saved IDs equal the encoding of the corpus and regenerates them if they don't. In this run they matched: 4,731 tokens.
 - It remaps the GPT-4o IDs that actually occur into a **compact vocabulary of 1,814 tokens** (out of 200,019), then maps them back for decoding.
@@ -41,18 +41,18 @@ This repository holds every file created for the case, following the steps in th
 - It samples from the same beginning ("The new") with the same seed (1337) before training, every 20 updates and at the end, streaming the tokens as they appear.
 - It saves `outputs/training_log.txt`, `loss_plot.png`, `generated_samples.txt` and `model_checkpoint.pt`.
 
-Run on my computer (CPU, 2 threads; full console output in `outputs/console_output.txt`, loss curve in `outputs/loss_plot.png`): **1,064 updates in 60.1 s, about 18–20k tokens/s. Loss fell from 7.53 to 0.12.**
+Run on my computer (CPU, 2 threads; full console output in `outputs/console_output.txt`, loss curve in `outputs/loss_plot.png`): **1,064 updates in 60.1 s, about 18k tokens/s on average. Loss fell from 7.53 to 0.12.**
 
-- The starting loss of 7.53 is ln(1,814). An untrained model guesses uniformly over the vocabulary.
+- The starting loss of 7.53 is close to ln(1,814) = 7.50, the loss of an untrained model that guesses uniformly over the vocabulary.
 - Before training, the sample is random words: *"The new focused received restrict Fox nothing retail produce…"*
-- After 1,000 updates, the sample is fluent text copied from the corpus: *"…complementary therapies, adapted from The Complete Guide to Complementary… Mohs surgery provides a tissue-sparing approach to skin cancer surgery"*
+- At the end of training (step 1,064), the sample is fluent text copied from the corpus: *"…complementary therapies, adapted from The Complete Guide to Complementary… Mohs surgery provides a tissue-sparing approach to skin cancer surgery"*
 
 A loss of 0.12 on 4,731 tokens means the model has **memorised** the corpus. It has not learned general language. There is too little data for that.
 
 **Testing the trained model**
 
 - `sample_sky.py`: *The sky is …* fails because the token " sky" never appears in the corpus, so it is not in the model's vocabulary. The error is recorded in `sky_completions.txt`.
-- `sample_corpus.py`: this script picks a short sentence that appears exactly in the corpus and has a common opening: *"The exchange's retail membership represents 85% of U.S."* It checks that every token of the beginning (*"The exchange's retail"*) is in the vocabulary, then writes 100 completions to `corpus_completions.txt`. Most completions reproduce the original continuation ("…85% of U.S. grocery volume — including 21 of the 24 largest…"). A few branch off.
+- `sample_corpus.py`: this script picks a short sentence that appears exactly in the corpus and has a common opening: *"The exchange's retail membership represents 85% of U.S."* It checks that every token of the beginning (*"The exchange's retail"*) is in the vocabulary, then writes 100 completions to `corpus_completions.txt`. **83 of the 100** completions reproduce the original continuation word for word ("…85% of U.S. grocery volume — including 21 of the 24 largest"). The other 17 branch off.
 - This is regurgitation in miniature: a model can repeat its training data word for word.
 
 ## 4. Base model and assistant
@@ -70,11 +70,11 @@ I used the SLM Testing Space with *Use GPU* unticked (`gpu=False`) and default s
 - I gave it a short `Human:`/`Assistant:` conversation ending with `Human: Why is the sky blue?` and `Assistant:` (`sky_conversation_prompt.txt`, written by an LLM as the case instructs). It then answers in the assistant role, with a short bulleted reply.
 - The content is still wrong: blue light is scattered, not absorbed. Shaping the document changes the **format** of the output, not the model's knowledge.
 
-**Knowledge cutoff** (base model, 3 runs each)
+**Knowledge cutoff** (base model, 3 runs each; outputs in `prompting_and_cutoff_outputs.md`, fact check in `knowledge_cutoff_check.md`)
 
 | Completion prompt | Model output | Reliable source |
 |---|---|---|
-| The 2020 Nobel Prize in Economic Sciences was awarded to … | Invented names: Shiller/Sachs/Porter/Robinson; "an American scientist who showed that the human body could store energy"; Williamson and Romer | Paul R. Milgrom and Robert B. Wilson, "for improvements to auction theory and inventions of new auction formats" (nobelprize.org) |
+| The 2020 Nobel Prize in Economic Sciences was awarded to … | Three invented answers: Shiller/Sachs/Porter/Robinson; "an American scientist who showed that the human body could store energy"; Williamson and Romer | Paul R. Milgrom and Robert B. Wilson, "for improvements to auction theory and inventions of new auction formats" (nobelprize.org) |
 | The 2026 Nobel Prize in Economic Sciences was awarded to … | Three different invented answers, one about quantum physics | Robert E. Hall and Michael Woodford, "for microeconomic foundations of macroeconomic stabilisation", announced 12 Oct 2026 (nobelprize.org) |
 
 - The 2026 prize lies after the model's training data, so it cannot know it. It still produces a confident answer, because it is trained to continue text, not to say "I don't know."
@@ -107,7 +107,7 @@ The article is the 2013 *Supermarket News* piece "More suppliers sought for Rapi
 | Q2 share of US grocery volume | 85% | declined | ✓ | 1 × **invented "0.3%–0.5%"**, 1 × vague claim, 1 × declined | ✓ |
 | Q3 Kroger deadline | July 1 | declined | ✓ | 3 × declined | ✓, but credits a person ("Porter") who is not in the article |
 | Q4 Publix suppliers | 222 | declined | ✓ | 3 × declined | ✓, with a garbled character ("Pبليx") |
-| Q5 creators | FMI and GS1 US | ✓ (well-known fact) | ✓ | 2 × **invented "MITRE Corporation and the U.S. Department of Defense"**, 1 × declined | ✓ |
+| Q5 creators | FMI and GS1 US | ✓ (well-known fact) | ✓ | 1 × **invented "MITRE Corporation and the U.S. Department of Defense"**, 1 × **invented, with a hedge, "WHO, Gavi and UNICEF"**, 1 × declined | ✓ |
 
 - With the source in the context, both assistants got **5/5**.
 - Without it, ChatGPT stayed calibrated: it said it did not want to invent figures. The small model mostly declined too, but sometimes invented specific-looking facts. Even with the article, the small model added an invented detail.
